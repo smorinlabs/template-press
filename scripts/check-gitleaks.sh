@@ -10,10 +10,11 @@ CONFIG=".gitleaks.toml"
 
 usage() {
     cat >&2 <<'EOF'
-Usage: scripts/check-gitleaks.sh [--staged|--range]
+Usage: scripts/check-gitleaks.sh [--staged|--range|--full]
   --staged   Scan staged changes only (pre-commit hook mode).
   --range    Scan commits not yet on the upstream (pre-push hook mode).
              A new branch is compared with origin's default branch.
+  --full     Scan the full git history.
 EOF
     exit 2
 }
@@ -56,8 +57,19 @@ scan_range() {
     fi
 }
 
+scan_full() {
+    require_gitleaks
+    if gitleaks detect --config "${CONFIG}" --no-banner --redact; then
+        echo "PASS: no secrets in full history"
+    else
+        echo "FAIL: gitleaks found secret(s) in full history" >&2
+        exit 1
+    fi
+}
+
 case "${MODE}" in
     --staged) scan_staged ;;
     --range)  scan_range ;;
+    --full)   scan_full ;;
     *) usage ;;
 esac
