@@ -241,9 +241,9 @@ jobs:
       - name: Check dist metadata (twine)
         run: uv run --no-sync twine check dist/*
       - name: Smoke test wheel install
-        run: uvx --from "$(ls dist/*.whl)" press --version
+        run: uvx --from "$(ls dist/*.whl)" tpress --version
       - name: Smoke test sdist install
-        run: uvx --from "$(ls dist/*.tar.gz)" press --version
+        run: uvx --from "$(ls dist/*.tar.gz)" tpress --version
 
   # WL-021 - docs build with warnings-as-errors. Broken cross-references and
   # autodoc failures block the PR instead of surfacing on ReadTheDocs after

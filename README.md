@@ -21,22 +21,27 @@ It is **not** a project template you fork; it is a tool you run against other
 repos, one at a time. The rebrand engine is pure standard library, so the
 installed package has **zero runtime dependencies**.
 
+> **CLI command name (`tpress`):** This Python repository now exposes the `tpress`
+> executable so it can be installed alongside the native Rust `press` binary from
+> [`smorinlabs/template-press-rs`](https://github.com/smorinlabs/template-press-rs)
+> (which succeeds `template-press` starting at `v6.0.0` on PyPI, npm, and crates.io).
+
 ## Install
 
 ```bash
-uvx --from template-press press --help   # run without installing
+uvx --from "template-press<6" tpress --help   # run legacy Python CLI without installing
 # or
-pip install template-press
+pip install "template-press<6"
 ```
 
 ## Usage
 
 ```bash
 # preview the plan (writes nothing)
-press rebrand --target ../my-repo --config press-answers.toml --dry-run
+tpress rebrand --target ../my-repo --config press-answers.toml --dry-run
 
 # apply, verify, and write a receipt
-press rebrand --target ../my-repo --config press-answers.toml
+tpress rebrand --target ../my-repo --config press-answers.toml
 ```
 
 `press-answers.toml` describes the **destination** identity:

@@ -524,7 +524,7 @@ def _unlink_clean_file(
 
 
 def clean_command(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="press clean", description=__doc__)
+    parser = argparse.ArgumentParser(prog="tpress clean", description=__doc__)
     parser.add_argument("--target", type=Path, required=True)
     parser.add_argument(
         "--show",

@@ -42,7 +42,7 @@ def test_version_flag(capsys):
 
     assert main(["--version"]) == 0
     out = capsys.readouterr().out.strip()
-    assert out == f"press {__version__}"
+    assert out == f"tpress {__version__}"
 
 
 def test_verify_help_exits_0(capsys):

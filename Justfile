@@ -4,7 +4,7 @@ py_package_name := "template_press"
 # `py_package_name`; tooling that takes a *path* uses this.
 py_package_path := "src/" + py_package_name
 repo_name := "template-press"
-app_name := "press"
+app_name := "tpress"
 contributors_owner := "smorinlabs"
 contributors_package := "contributors-please@1"
 args := " "
