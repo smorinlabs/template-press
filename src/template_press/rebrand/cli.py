@@ -258,7 +258,7 @@ def _print_closure_refusal_prose(
         if len(empty_dirs) > cap:
             print(f"  … ({len(empty_dirs) - cap} more)")
     if rules.clean:
-        argv = ["press", "clean", "--target", str(target)]
+        argv = ["tpress", "clean", "--target", str(target)]
         if sys.platform == "win32":
             print(
                 "declared clean rules exist — use first, argv: "

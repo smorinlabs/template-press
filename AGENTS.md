@@ -38,7 +38,7 @@ clones, containers, and remote agent sessions start without it — run
 | Sync dev env | `uv sync --group dev` (PEP 735 — not `pip install '.[dev]'`) |
 | All checks | `just check` |
 | Run tests | `pytest` (default excludes `slow`/`live` markers per ITM-046; full: `pytest -m ""`) |
-| Rebrand a target (preview) | `uv run press rebrand --target <dir> --config <press-answers.toml> --dry-run` |
+| Rebrand a target (preview) | `uv run tpress rebrand --target <dir> --config <press-answers.toml> --dry-run` |
 | Rebrand acceptance matrix | `just matrix` (live; see `.claude/skills/rebrand-matrix/`) |
 | Run one test | `pytest tests/test_file.py::test_name` |
 | Lint | `uv run ruff check .` |
@@ -125,8 +125,8 @@ template-press is a utility you point at an external target repo, not a
 project template. To press an identity onto a repo, follow the
 [`press-target`](.claude/skills/press-target/SKILL.md) skill (dry-run →
 identity validation → apply → verify → receipt). Command shape:
-`press rebrand --target <path> --config <press-answers.toml>` (in a dev checkout,
-`uv run press rebrand …`). The design contract is
+`tpress rebrand --target <path> --config <press-answers.toml>` (in a dev checkout,
+`uv run tpress rebrand …`). The design contract is
 [`docs/design/0006-external-target-model.md`](docs/design/0006-external-target-model.md).
 The identity-field set (six required plus optional `display_name`, `npm_name`,
 `cli_name`, and `cargo_names`) and the target-authored `press/press-rules.toml`
@@ -134,7 +134,7 @@ mechanisms (`[[replace]]` exact rules, `substring_rewrite_fields`, `keep_names`,
 `[[cargo_split]]`) are specified in
 [`docs/design/0008-identity-variants-and-replace-rules.md`](docs/design/0008-identity-variants-and-replace-rules.md).
 A target with several language manifests must declare `[rules] languages` in
-`press/press-rules.toml`, or `press rebrand` and `press verify` exit 2. npm
+`press/press-rules.toml`, or `tpress rebrand` and `tpress verify` exit 2. npm
 and Bun targets are covered in the `press-target` skill.
 
 Rust targets, both single-crate and workspace, declare each exact Cargo name in

@@ -1217,7 +1217,7 @@ class TestClosureRefusalHint:
             prefix = "declared clean rules exist — run: "
             assert line.startswith(prefix)
             argv = shlex.split(line.removeprefix(prefix))
-        assert argv == ["press", "clean", "--target", str(src_target)]
+        assert argv == ["tpress", "clean", "--target", str(src_target)]
 
     def test_silent_when_not_declared(self, src_target: Path, tmp_path: Path, capsys):
         write_source_config(src_target)
@@ -1229,7 +1229,7 @@ class TestClosureRefusalHint:
         )
         out = capsys.readouterr().out
         assert "absent from the authorized surface" in out
-        assert "press clean" not in out
+        assert "tpress clean" not in out
 
 
 def test_dispatcher_lists_and_routes_clean(tmp_path: Path, capsys):

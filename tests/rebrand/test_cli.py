@@ -2422,7 +2422,7 @@ def test_windows_closure_recovery_guidance_preserves_arguments(
     ) == str(target / prefix)
     assert _recovery_json_value(
         out, "declared clean rules exist — use first, argv: "
-    ) == ["press", "clean", "--target", str(target)]
+    ) == ["tpress", "clean", "--target", str(target)]
     assert "\t" not in out and "\x1b" not in out
     assert len(out.splitlines()) == 9  # no injected line from target/parent text
 
@@ -2494,7 +2494,7 @@ def test_posix_recovery_guidance_keeps_shell_commands(name, monkeypatch, capsys)
     ]
     clean_line = next(line for line in lines if line.startswith("declared clean"))
     assert shlex.split(clean_line.split(" — run: ", 1)[1]) == [
-        "press",
+        "tpress",
         "clean",
         "--target",
         str(target),
@@ -2723,9 +2723,9 @@ def test_closure_refusal_names_press_clean_when_rules_declare_it(
     if sys.platform == "win32":
         assert _recovery_json_value(
             out, "declared clean rules exist — use first, argv: "
-        ) == ["press", "clean", "--target", str(src_target)]
+        ) == ["tpress", "clean", "--target", str(src_target)]
     else:
-        assert "declared clean rules exist — run: press clean --target" in out
+        assert "declared clean rules exist — run: tpress clean --target" in out
 
 
 def test_closure_refusal_omits_press_clean_hint_when_no_rules_declared(
