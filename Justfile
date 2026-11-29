@@ -463,7 +463,7 @@ install-gitleaks:
 # Run gitleaks. Use `just check-gitleaks staged` for pre-commit-style checks.
 [group('dev'), group('pre-commit')]
 check-gitleaks mode="full":
-    bash scripts/check-gitleaks.sh {{mode}}
+    bash scripts/check-gitleaks.sh --{{mode}}
 
 # Create a test repository from a PR
 [group('workflow')]
