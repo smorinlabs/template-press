@@ -20,6 +20,13 @@ ensure_bun() {
     fi
 }
 
+ensure_node() {
+    if ! command -v node >/dev/null 2>&1; then
+        echo "FAIL: node not on PATH. The lefthook package installed by bun runs through node." >&2
+        exit 127
+    fi
+}
+
 install_lefthook() {
     if command -v lefthook >/dev/null 2>&1; then
         local existing
@@ -31,6 +38,7 @@ install_lefthook() {
         echo "INFO: existing lefthook ${existing}; reinstalling pinned ${LEFTHOOK_VERSION}"
     fi
     ensure_bun
+    ensure_node
     echo "INFO: installing lefthook@${LEFTHOOK_VERSION} via bun"
     bun install -g "lefthook@${LEFTHOOK_VERSION}"
     echo "PASS: lefthook installed (verify: lefthook version)"
