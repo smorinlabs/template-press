@@ -20,16 +20,16 @@ repos, one at a time.
 ## Install
 
 ```bash
-uvx --from template-press press --help   # run without installing
+uvx --from "template-press<6" tpress --help   # run without installing
 # or
-pip install template-press
+pip install "template-press<6"
 ```
 
 ## Quick start
 
 ```bash
-press rebrand --target ../my-repo --config press-answers.toml --dry-run   # preview
-press rebrand --target ../my-repo --config press-answers.toml             # apply
+tpress rebrand --target ../my-repo --config press-answers.toml --dry-run   # preview
+tpress rebrand --target ../my-repo --config press-answers.toml             # apply
 ```
 
 `press-answers.toml` describes the destination identity:

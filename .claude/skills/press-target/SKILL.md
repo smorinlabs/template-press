@@ -15,22 +15,22 @@ mismatch; a completed run is verified leak-free before a receipt is written.
 ## Steps
 
 1. Preconditions: target is a git repo with a clean tree, and
-   `press check-tools --target <TARGET>` exits 0 — every declared
+   `tpress check-tools --target <TARGET>` exits 0 — every declared
    `[[regenerate]]` command (plus `git`) resolves before anything runs.
-   - If `press check-tools --target <TARGET>` printed a `git — … (cleans …)`
+   - If `tpress check-tools --target <TARGET>` printed a `git — … (cleans …)`
      row, a `[[clean]]` rule is active on this platform: preview it before
-     the dry run with `press clean --target <TARGET> --show`, confirm the
-     listing holds nothing to keep, then run `press clean --target <TARGET>`.
+     the dry run with `tpress clean --target <TARGET> --show`, confirm the
+     listing holds nothing to keep, then run `tpress clean --target <TARGET>`.
      Skip this when no such row appears (no rule, or a rule scoped to another
-     platform; `press clean` would exit 2 with `no [[clean]] rules declared`).
-     The dry run's closure refusal names `press clean` if it is needed.
+     platform; `tpress clean` would exit 2 with `no [[clean]] rules declared`).
+     The dry run's closure refusal names `tpress clean` if it is needed.
 2. Preview (never skip): if the target ships a
    `press/press-answers.example.toml` template, copy it first and fill in
    the destination identity:
    `cp <TARGET>/press/press-answers.example.toml press-answers.toml`
    Then run the dry run:
-   `press rebrand --target <TARGET> --config <press-answers.toml> --dry-run`
-   (in a dev checkout of template-press: `uv run press rebrand …`)
+   `tpress rebrand --target <TARGET> --config <press-answers.toml> --dry-run`
+   (in a dev checkout of template-press: `uv run tpress rebrand …`)
 3. If the target has no `press/press-source.toml`, review the discovery proposal
    printed by the dry run; re-run with `--accept-discovery` only after the
    user confirms the identity is right.

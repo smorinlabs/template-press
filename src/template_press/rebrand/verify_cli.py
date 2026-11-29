@@ -525,7 +525,7 @@ def _report(
 
 
 def verify_command(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="press verify", description=__doc__)
+    parser = argparse.ArgumentParser(prog="tpress verify", description=__doc__)
     parser.add_argument("--target", type=Path, default=Path("."))
     parser.add_argument("--json", action="store_true", dest="as_json")
     args = parser.parse_args(argv)

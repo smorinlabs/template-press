@@ -258,7 +258,7 @@ def _print_closure_refusal_prose(
         if len(empty_dirs) > cap:
             print(f"  … ({len(empty_dirs) - cap} more)")
     if rules.clean:
-        argv = ["press", "clean", "--target", str(target)]
+        argv = ["tpress", "clean", "--target", str(target)]
         if sys.platform == "win32":
             print(
                 "declared clean rules exist — use first, argv: "
@@ -803,7 +803,7 @@ def _preflight_directory_receipt(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="press rebrand", description=__doc__)
+    parser = argparse.ArgumentParser(prog="tpress rebrand", description=__doc__)
     parser.add_argument("--target", type=Path, required=True)
     parser.add_argument("--config", type=Path, help="answers TOML (TO identity)")
     parser.add_argument("--source-config", type=Path, dest="source_config")

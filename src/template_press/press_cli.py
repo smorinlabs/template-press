@@ -16,13 +16,13 @@ from template_press.rebrand import cli as rebrand_cli
 _RESERVED = {"provision", "status"}
 
 _USAGE = """\
-usage: press <command> [options]
+usage: tpress <command> [options]
 
 commands:
-  rebrand      press an identity onto a target repo (press rebrand --help)
-  verify       check that a template presses cleanly (press verify --help)
+  rebrand      press an identity onto a target repo (tpress rebrand --help)
+  verify       check that a template presses cleanly (tpress verify --help)
   clean        remove ignored entries under declared [[clean]] paths
-  check-tools  report whether declared commands resolve (press check-tools --help)
+  check-tools  report whether declared commands resolve (tpress check-tools --help)
   provision    configure a target's features (coming in M6)
   status       report a target's provisioned state (coming in M6)
 """
@@ -31,7 +31,7 @@ commands:
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] in ("-V", "--version"):
-        print(f"press {__version__}")
+        print(f"tpress {__version__}")
         return 0
     if not args or args[0] in ("-h", "--help"):
         print(_USAGE)

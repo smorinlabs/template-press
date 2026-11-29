@@ -524,7 +524,7 @@ def _unlink_clean_file(
 
 
 def clean_command(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="press clean", description=__doc__)
+    parser = argparse.ArgumentParser(prog="tpress clean", description=__doc__)
     parser.add_argument("--target", type=Path, required=True)
     parser.add_argument(
         "--show",
@@ -574,7 +574,7 @@ def clean_command(argv: list[str] | None = None) -> int:
         return 2
     git = resolve_executable(target, "git", command_env(()))
     if git is None:
-        print("error: git — missing (press clean needs it)", file=sys.stderr)
+        print("error: git — missing (tpress clean needs it)", file=sys.stderr)
         return 2
 
     try:

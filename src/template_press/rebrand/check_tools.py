@@ -20,7 +20,7 @@ from template_press.rebrand.rules import ValidationError, load_selected_rules
 
 
 def check_tools_command(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="press check-tools", description=__doc__)
+    parser = argparse.ArgumentParser(prog="tpress check-tools", description=__doc__)
     parser.add_argument("--target", type=Path, required=True)
     args = parser.parse_args(argv)
 
