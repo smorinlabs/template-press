@@ -1,5 +1,46 @@
 # Changelog
 
+## [5.1.0](https://github.com/smorinlabs/template-press/compare/v5.0.0...v5.1.0) (2026-12-02)
+
+
+### Features
+
+* **cli:** rename console script to tpress ([c82a9e6](https://github.com/smorinlabs/template-press/commit/c82a9e6564a616983351b932036963d511a1b853))
+* **cli:** rename console script to tpress ([43070bd](https://github.com/smorinlabs/template-press/commit/43070bdaf2f821b856f7f6464f97ba6c35997572))
+* **rebrand:** ask cargo which files it compiles via cargo metadata (P20) ([be12c6d](https://github.com/smorinlabs/template-press/commit/be12c6d8ebd103ce9e63f9b7b78b747a7ac9d49a))
+* **rebrand:** read cargo target roots from cargo metadata ([5a8952e](https://github.com/smorinlabs/template-press/commit/5a8952e8d35b012bc5fe5f12f781bb8b04756088))
+
+
+### Bug Fixes
+
+* **cli:** update tpress remedies and docs ([a2ce54c](https://github.com/smorinlabs/template-press/commit/a2ce54c8d5987913d045f1677c50f422d9a24a12))
+* **rebrand:** allow renaming auto-discovered src/bin/main.rs binary ([97ddd7b](https://github.com/smorinlabs/template-press/commit/97ddd7bc54b23254ba86368fcbe3f643fe1b0f48))
+* **rebrand:** clean translated source dir and guard git visibility and untracked files ([ab9c2f2](https://github.com/smorinlabs/template-press/commit/ab9c2f21dc7408a8c8c804110b9ef7e25e63fd02))
+* **rebrand:** disable rustup auto-install and refine edition-2015 fallback ([b604e98](https://github.com/smorinlabs/template-press/commit/b604e98777c898fb37fc975109224aa6b80df25e))
+* **rebrand:** fix per-package editions, flat main bin, and activated auto targets ([6cd9bfe](https://github.com/smorinlabs/template-press/commit/6cd9bfeac12aa1a2698c9c5bdbedf3ff52137d7f))
+* **rebrand:** handle crlf line endings and windows paths cleanly ([b2110b3](https://github.com/smorinlabs/template-press/commit/b2110b37409daccb05c8b2e55a9b73c442d3f63f))
+* **rebrand:** harden regenerate dir preflight, exemptions, and multiline replace ([38d200e](https://github.com/smorinlabs/template-press/commit/38d200e4bdf0168f350d8b264cd4603d3b4e21d6))
+* **rebrand:** recheck ignore fingerprints before caching directory ignores ([df0ad0e](https://github.com/smorinlabs/template-press/commit/df0ad0e7e324493361b6cabd4a7c97885283e94b))
+* **rebrand:** refuse cargo target renames leaving multiple candidate files ([6950ede](https://github.com/smorinlabs/template-press/commit/6950ede36e18ecd7d0d5efe645bc017ff54ed527))
+* **rebrand:** run exit-2 plan gates before exit-1 keep-name preflight ([2e677c6](https://github.com/smorinlabs/template-press/commit/2e677c6273103c97742a08ee60ed13577cc24ef5))
+* **rebrand:** scope bin env checks per package and resolve in-tree absolute symlinks ([54d8450](https://github.com/smorinlabs/template-press/commit/54d8450eda6fba95eec43f9f52203ba72b672e62))
+* **scripts:** pass gitleaks mode flags from just and add a full scan ([fb7e401](https://github.com/smorinlabs/template-press/commit/fb7e401c61d8e5dca27a71394e876ed25747ad26))
+* **scripts:** repair just check-gitleaks and the lefthook installer ([18e1880](https://github.com/smorinlabs/template-press/commit/18e1880f7372c6149d83f382cb93e28b367a7398))
+* **scripts:** stop the lefthook installer early without node ([74f7e33](https://github.com/smorinlabs/template-press/commit/74f7e3388247dd4306544c0b8f7ec9d0b44fcb14))
+
+
+### Performance Improvements
+
+* **ci:** benchmark worksteal on windows and strip sample hooks ([c93ec8f](https://github.com/smorinlabs/template-press/commit/c93ec8f69b4e90ef05e3a08f6a15fd993b23b65f))
+* **ci:** speed up Windows CI via cached fixture repos, lean test group, and worksteal ([66450a8](https://github.com/smorinlabs/template-press/commit/66450a8cb785152ddfb1afe504a38f53275b7413))
+* **rebrand:** cut git spawns, double sandboxing, and scan overhead ([f91ea00](https://github.com/smorinlabs/template-press/commit/f91ea005138f69b161c2710fa57bf4eb46f73be9))
+* **rebrand:** fast-path kept_spans and update matrix fixtures for decision 1 ([e296327](https://github.com/smorinlabs/template-press/commit/e2963272eb351e9b6069f1588bec17dd84b290c5))
+* **rebrand:** speed up directory history validation ([2b86237](https://github.com/smorinlabs/template-press/commit/2b8623776ca03b0bf2e4e894871bbb7f6e090631))
+* speed up rebrand engine, test matrix, and CI checks ([987495d](https://github.com/smorinlabs/template-press/commit/987495d63aa7bd971e6113bacf4fce2ec3dd008f))
+* **tests:** cache pre-committed fixture repos and add lean test group ([3cbbc55](https://github.com/smorinlabs/template-press/commit/3cbbc550bf0596c9db28f87d2f61c7a9346583b1))
+* **tests:** parallelize cargo matrix and reuse empty git templates ([c81388d](https://github.com/smorinlabs/template-press/commit/c81388d63bd75c2d00a6ef05791ff7240d6f3594))
+* **tests:** reuse empty git template in remaining rebrand tests ([aee81a6](https://github.com/smorinlabs/template-press/commit/aee81a69b7b2d291313ac708e5d4161aa8a56d7b))
+
 ## [5.0.0](https://github.com/smorinlabs/template-press/compare/v4.1.0...v5.0.0) (2026-11-25)
 
 
