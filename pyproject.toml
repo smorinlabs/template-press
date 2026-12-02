@@ -56,8 +56,8 @@ test = [
 ]
 dev = [
   { include-group = "test" },
-  "ty>=0.0.56",        # per ADR-03 (pre-1.0; bump as needed)
-  "ruff>=0.15.20",
+  "ty>=1.0.0",         # per ADR-03
+  "ruff>=0.17.6",
   "cogapp",
   # WL-001 — hook/CI tools pinned via uv.lock (run with `uv run`, not floating
   # `uvx`), so local hooks and CI use the same version and upgrades arrive as
@@ -98,7 +98,7 @@ Issues = "https://github.com/smorinlabs/template-press/issues"
 
 # ITM-073 — uv_build (ADR-06 cutover; replaces Hatchling + hatch-vcs).
 [build-system]
-requires = ["uv_build>=0.11.28,<1.0"]
+requires = ["uv_build>=0.13.12,<1.0"]
 build-backend = "uv_build"
 
 # ITM-074 — uv_build module configuration.

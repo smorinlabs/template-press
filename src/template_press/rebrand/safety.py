@@ -46,7 +46,7 @@ import shutil
 import stat
 import sys
 import tempfile
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
@@ -929,7 +929,7 @@ def _owned_rmtree(root: Path) -> None:
 
 
 @contextmanager
-def owned_sandbox(target: Path | None = None) -> Iterator[Path]:
+def owned_sandbox(target: Path | None = None) -> Generator[Path]:
     """Yield a private 0700 sandbox root created via ``mkdtemp`` (G6).
 
     The root is created internally (never a caller-supplied ``dest_root``),
