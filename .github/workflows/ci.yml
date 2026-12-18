@@ -31,7 +31,7 @@ jobs:
   # On push to main everything always runs.
   changes:
     name: changes
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     outputs:
@@ -63,10 +63,9 @@ jobs:
           # fast path now that its commits no longer carry [skip ci].
           skip="$skip|^\.contributors\.jsonl$"
           changed="$(git diff --name-only "${BASE_SHA}...HEAD")"
-          if printf '%s\n' "$changed" | grep -qx 'README\.md' \
-              || printf '%s\n' "$changed" \
-              | grep -vE "$skip" \
-              | grep -q .; then
+          non_skip="$(grep -vE "$skip" <<< "$changed" || true)"
+          if grep -qx 'README\.md' <<< "$changed" \
+              || grep -q . <<< "$non_skip"; then
             echo "code=true" >> "$GITHUB_OUTPUT"
             echo "INFO: code paths changed - running all jobs"
           else
@@ -78,7 +77,7 @@ jobs:
   # Always runs (fast) - ruff also lints docs snippets.
   lint:
     name: lint
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -95,7 +94,7 @@ jobs:
   # ITM-026 - typecheck job (ty, per ADR-03). Decided round 3 direct switch.
   typecheck:
     name: typecheck
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     needs: changes
     if: needs.changes.outputs.code == 'true'
     permissions:
@@ -109,12 +108,12 @@ jobs:
       - name: ty check
         run: uv run --no-sync ty check src/template_press/
 
-  # ITM-030 - active test matrix: Blacksmith ubuntu + macOS x py3.13
+  # ITM-030 - active test matrix: GitHub-hosted ubuntu + macOS x py3.13
   # (decided round 3); windows added alongside platform-native default paths (REC-24).
   test:
     name: test (${{ matrix.os }} / py${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     needs: changes
     if: needs.changes.outputs.code == 'true'
     permissions:
@@ -125,21 +124,21 @@ jobs:
       matrix:
         os:
           [
-            blacksmith-4vcpu-ubuntu-2404,
-            blacksmith-6vcpu-macos-latest,
+            ubuntu-24.04,
+            macos-latest,
             # Windows is manual-only via windows-ci.yml as of 2026-09-10.
             # To resume automatic runs, uncomment this runner and the
             # r3-windows entry in rebrand-matrix.yml.
-            # blacksmith-4vcpu-windows-2025,
+            # windows-2025,
           ]
         python-version: ["3.13"]
         upload-coverage: [false]
         exclude:
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: ubuntu-24.04
             python-version: "3.13"
             upload-coverage: false
         include:
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: ubuntu-24.04
             python-version: "3.13"
             upload-coverage: true
     steps:
@@ -175,7 +174,7 @@ jobs:
         # Default skips slow/live markers (ITM-046 addopts); CI runs everything.
         # -n auto: pytest-xdist workers, as in `just check`. `just test` stays
         # serial, and syrupy `--snapshot-update` must run WITHOUT -n.
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: >-
           uv run --no-sync python scripts/ci_run_pytest.py ci-results/full --
           -m "" -n auto --cov=template_press --cov-report=xml
@@ -185,7 +184,7 @@ jobs:
         if: ${{ !matrix.upload-coverage }}
         # Same full suite without unconsumed coverage instrumentation on
         # non-uploading platforms (coverage is measured and uploaded on Linux).
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: >-
           uv run --no-sync python scripts/ci_run_pytest.py ci-results/full --
           -m "" -n auto
@@ -225,7 +224,7 @@ jobs:
   # dev group) -> install wheel AND sdist into fresh envs and run the CLI.
   build-smoke:
     name: build-smoke
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     needs: changes
     if: needs.changes.outputs.code == 'true'
     permissions:
@@ -251,7 +250,7 @@ jobs:
   # workflow (dep-audit.yml) instead of here.
   docs:
     name: docs
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -267,7 +266,7 @@ jobs:
   # justfile + add a dedicated workflow if needed.
   toml-format:
     name: toml-format-check
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -292,7 +291,7 @@ jobs:
   # Only a successfully detected docs-only PR may skip the heavy jobs.
   ci-ok:
     name: ci-ok
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     needs: [changes, lint, typecheck, test, build-smoke, docs, toml-format]
     if: always()
     permissions: {}
