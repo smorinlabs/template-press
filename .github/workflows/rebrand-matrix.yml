@@ -34,7 +34,7 @@ jobs:
       matrix:
         include:
           - name: r1-r2-r3-posix
-            os: blacksmith-4vcpu-ubuntu-2404
+            os: ubuntu-24.04
             command: scripts/rebrand_matrix.sh
     # Windows is manual-only via windows-ci.yml as of 2026-09-10.
     # To resume automatic runs, uncomment this entry and the

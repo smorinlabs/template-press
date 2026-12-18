@@ -127,7 +127,7 @@ def test_native_r3_workflows_cover_posix_and_manual_windows() -> None:
     )
 
     entries = workflow["jobs"]["matrix"]["strategy"]["matrix"]["include"]
-    assert any(entry["os"] == "blacksmith-4vcpu-ubuntu-2404" for entry in entries)
+    assert any(entry["os"] == "ubuntu-24.04" for entry in entries)
     assert "scripts/regen-bun-lock.ps1" in workflow["on"]["pull_request"]["paths"]
 
     manual = yaml.load(
@@ -135,7 +135,7 @@ def test_native_r3_workflows_cover_posix_and_manual_windows() -> None:
         Loader=yaml.BaseLoader,  # noqa: S506 - only strings/containers, no constructors.
     )
     assert set(manual["on"]) == {"workflow_dispatch"}
-    assert manual["jobs"]["test-windows"]["runs-on"] == "blacksmith-8vcpu-windows-2025"
+    assert manual["jobs"]["test-windows"]["runs-on"] == "windows-2025"
 
 
 @pytest.mark.parametrize(

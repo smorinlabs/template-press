@@ -15,7 +15,7 @@ concurrency:
 jobs:
   test-windows:
     name: Windows test suite (py3.13)
-    runs-on: blacksmith-8vcpu-windows-2025
+    runs-on: windows-2025
     timeout-minutes: 25
     permissions:
       contents: read

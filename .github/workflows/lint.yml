@@ -29,7 +29,7 @@ concurrency:
 jobs:
   lint-changes:
     name: lint-changes
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     outputs:
@@ -67,7 +67,7 @@ jobs:
     name: actionlint
     needs: lint-changes
     if: always()
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -104,7 +104,7 @@ jobs:
     name: yamllint
     needs: lint-changes
     if: always()
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -142,7 +142,7 @@ jobs:
 
   bandit:
     name: bandit
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -159,7 +159,7 @@ jobs:
 
   codespell:
     name: codespell
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -175,7 +175,7 @@ jobs:
 
   editorconfig-check:
     name: editorconfig-check
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
