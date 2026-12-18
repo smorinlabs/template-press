@@ -63,10 +63,9 @@ jobs:
           # fast path now that its commits no longer carry [skip ci].
           skip="$skip|^\.contributors\.jsonl$"
           changed="$(git diff --name-only "${BASE_SHA}...HEAD")"
-          if printf '%s\n' "$changed" | grep -qx 'README\.md' \
-              || printf '%s\n' "$changed" \
-              | grep -vE "$skip" \
-              | grep -q .; then
+          non_skip="$(grep -vE "$skip" <<< "$changed" || true)"
+          if grep -qx 'README\.md' <<< "$changed" \
+              || grep -q . <<< "$non_skip"; then
             echo "code=true" >> "$GITHUB_OUTPUT"
             echo "INFO: code paths changed - running all jobs"
           else
