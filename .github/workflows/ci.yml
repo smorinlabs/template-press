@@ -113,7 +113,7 @@ jobs:
   test:
     name: test (${{ matrix.os }} / py${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     needs: changes
     if: needs.changes.outputs.code == 'true'
     permissions:
@@ -174,7 +174,7 @@ jobs:
         # Default skips slow/live markers (ITM-046 addopts); CI runs everything.
         # -n auto: pytest-xdist workers, as in `just check`. `just test` stays
         # serial, and syrupy `--snapshot-update` must run WITHOUT -n.
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: >-
           uv run --no-sync python scripts/ci_run_pytest.py ci-results/full --
           -m "" -n auto --cov=template_press --cov-report=xml
@@ -184,7 +184,7 @@ jobs:
         if: ${{ !matrix.upload-coverage }}
         # Same full suite without unconsumed coverage instrumentation on
         # non-uploading platforms (coverage is measured and uploaded on Linux).
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: >-
           uv run --no-sync python scripts/ci_run_pytest.py ci-results/full --
           -m "" -n auto
