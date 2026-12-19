@@ -856,7 +856,7 @@ check-large-files:
     base_sha="$(git merge-base origin/main HEAD 2>/dev/null || true)"
     check_file() {
         local file="$1"
-        [ -f "$file" ] || return 0
+        [ ! -L "$file" ] && [ -f "$file" ] || return 0
         case "$file" in "${allow}"*) return 0 ;; esac
         local size
         size="$(wc -c < "$file" | tr -d ' ')"
@@ -869,26 +869,36 @@ check-large-files:
         local label="$1"
         local spec="$2"
         case "$label" in "${allow}"*) return 0 ;; esac
-        local size
-        size="$(git cat-file -s "$spec" 2>/dev/null || echo 0)"
+        local obj_type size
+        obj_type="$(git cat-file -t "$spec")" || { echo "FAIL: git cat-file failed for $spec" >&2; exit 1; }
+        [ "$obj_type" = "blob" ] || return 0
+        size="$(git cat-file -s "$spec")" || { echo "FAIL: git cat-file -s failed for $spec" >&2; exit 1; }
         if [ "$size" -gt "$threshold" ]; then
             echo "FAIL: $label is $size bytes (>${threshold}); not under ${allow}" >&2
             failed=1
         fi
     }
+    list_tmp="$(mktemp)"
+    trap 'rm -f "$list_tmp"' EXIT
     if [ -n "$base_sha" ]; then
+        git diff -z --name-only --diff-filter=A "${base_sha}...HEAD" > "$list_tmp" \
+            || { echo "FAIL: git diff committed range failed" >&2; exit 1; }
         while IFS= read -r -d '' file; do
             check_blob_size "$file" "HEAD:${file}"
-        done < <(git diff -z --name-only --diff-filter=A "${base_sha}...HEAD" || true)
+        done < "$list_tmp"
     else
         echo "INFO: no origin/main base ref; skipping committed-range large-file check"
     fi
+    git diff -z --cached --name-only --diff-filter=ACMR > "$list_tmp" \
+        || { echo "FAIL: git diff --cached failed" >&2; exit 1; }
     while IFS= read -r -d '' file; do
         check_blob_size "$file" ":${file}"
-    done < <(git diff -z --cached --name-only --diff-filter=ACMR)
+    done < "$list_tmp"
+    git ls-files -z --modified --others --exclude-standard > "$list_tmp" \
+        || { echo "FAIL: git ls-files failed" >&2; exit 1; }
     while IFS= read -r -d '' file; do
         check_file "$file"
-    done < <(git ls-files -z --modified --others --exclude-standard)
+    done < "$list_tmp"
     [ "$failed" -eq 0 ]
     echo "PASS: no new files over 1 MB outside ${allow}"
 
@@ -974,15 +984,19 @@ ci-local *args:
     if [ "$dry_run" -eq 1 ]; then
         echo "[ci-local][dry-run] verify-commits (if commits exist ahead of origin/main): just verify-commits origin/main HEAD"
     else
-        ahead="$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)"
-        if [ "$ahead" -gt 0 ]; then
-            if [ ! -f node_modules/@commitlint/cli/cli.js ]; then
-                echo "FAIL: commitlint missing — run: bun install --frozen-lockfile" >&2
-                exit 1
-            fi
-            run_step "verify-commits ($ahead ahead)" just verify-commits origin/main HEAD
+        if ! git rev-parse --verify origin/main >/dev/null 2>&1; then
+            echo "[ci-local] SKIP (origin/main ref missing — fetch origin main to enable): verify-commits"
         else
-            echo "[ci-local] SKIP (0 commits ahead of origin/main): verify-commits"
+            ahead="$(git rev-list --count origin/main..HEAD)"
+            if [ "$ahead" -gt 0 ]; then
+                if [ ! -f node_modules/@commitlint/cli/cli.js ]; then
+                    echo "FAIL: commitlint missing — run: bun install --frozen-lockfile" >&2
+                    exit 1
+                fi
+                run_step "verify-commits ($ahead ahead)" just verify-commits origin/main HEAD
+            else
+                echo "[ci-local] SKIP (0 commits ahead of origin/main): verify-commits"
+            fi
         fi
     fi
 
