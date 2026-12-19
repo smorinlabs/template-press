@@ -165,7 +165,11 @@ def test_ci_provisions_bun_for_native_r3(workflow_name: str, job_name: str) -> N
             "--cov-report=xml",
         ]
         justfile_text = (REPO_ROOT / "Justfile").read_text(encoding="utf-8")
-        assert "uv run python scripts/ci_run_pytest.py" in justfile_text
+        test_ci_block = justfile_text.split("test-ci ", 1)[1].split("\n# ", 1)[0]
+        assert "uv run python scripts/ci_run_pytest.py" in test_ci_block
+        assert '-m ""' in test_ci_block
+        assert "-n auto" in test_ci_block
+        assert '"$@"' in test_ci_block
     else:
         assert no_cov_cmd[:5] == [
             "uv",

@@ -865,16 +865,30 @@ check-large-files:
             failed=1
         fi
     }
+    check_blob_size() {
+        local label="$1"
+        local spec="$2"
+        case "$label" in "${allow}"*) return 0 ;; esac
+        local size
+        size="$(git cat-file -s "$spec" 2>/dev/null || echo 0)"
+        if [ "$size" -gt "$threshold" ]; then
+            echo "FAIL: $label is $size bytes (>${threshold}); not under ${allow}" >&2
+            failed=1
+        fi
+    }
     if [ -n "$base_sha" ]; then
         while IFS= read -r -d '' file; do
-            check_file "$file"
+            check_blob_size "$file" "HEAD:${file}"
         done < <(git diff -z --name-only --diff-filter=A "${base_sha}...HEAD" || true)
     else
         echo "INFO: no origin/main base ref; skipping committed-range large-file check"
     fi
     while IFS= read -r -d '' file; do
+        check_blob_size "$file" ":${file}"
+    done < <(git diff -z --cached --name-only --diff-filter=ACMR)
+    while IFS= read -r -d '' file; do
         check_file "$file"
-    done < <({ git ls-files -z --modified --others --exclude-standard; git diff -z --cached --name-only --diff-filter=ACMR; } | sort -zu)
+    done < <(git ls-files -z --modified --others --exclude-standard)
     [ "$failed" -eq 0 ]
     echo "PASS: no new files over 1 MB outside ${allow}"
 
