@@ -132,56 +132,81 @@ jobs:
       - name: Install uv
         if: steps.validate.outputs.run == 'true'
         uses: astral-sh/setup-uv@v10.4.1
+      - name: Install just
+        if: steps.validate.outputs.run == 'true'
+        uses: extractions/setup-just@v4
+        with:
+          github-token: ${{ github.token }}
       - name: Sync locked dev tools
         if: steps.validate.outputs.run == 'true'
         # WL-001: locked via uv.lock, matching the pre-commit hook exactly.
         run: uv sync --locked --only-group dev
       - name: Run yamllint
         if: steps.validate.outputs.run == 'true'
-        run: uv run --no-sync yamllint -c .yamllint .
+        env:
+          UV_NO_SYNC: "1"
+        run: just check-yaml
 
   bandit:
     name: bandit
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    env:
+      UV_NO_SYNC: "1"
     steps:
       - uses: actions/checkout@v7
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1
+      - name: Install just
+        uses: extractions/setup-just@v4
+        with:
+          github-token: ${{ github.token }}
       - name: Sync locked dev tools
         # WL-001: locked via uv.lock, matching the pre-push hook exactly.
         run: uv sync --locked --only-group dev
       - name: Run bandit
         # src/ path (post src-layout move); the old flat `template_press/`
         # path no longer exists, so the scan was silently covering nothing.
-        run: uv run --no-sync bandit -r src/template_press/ -c pyproject.toml
+        run: just bandit
 
   codespell:
     name: codespell
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    env:
+      UV_NO_SYNC: "1"
     steps:
       - uses: actions/checkout@v7
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1
+      - name: Install just
+        uses: extractions/setup-just@v4
+        with:
+          github-token: ${{ github.token }}
       - name: Sync locked dev tools
         # WL-001: locked via uv.lock, matching the pre-commit hook exactly.
         run: uv sync --locked --only-group dev
       - name: Run codespell
         # Reads [tool.codespell] from pyproject.toml (ITM-015).
-        run: uv run --no-sync codespell --toml pyproject.toml
+        run: just check-spelling
 
   editorconfig-check:
     name: editorconfig-check
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    env:
+      UV_NO_SYNC: "1"
     steps:
       - uses: actions/checkout@v7
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1
+      - name: Install just
+        uses: extractions/setup-just@v4
+        with:
+          github-token: ${{ github.token }}
       - name: Sync locked dev tools
         # WL-001: locked via uv.lock, matching the pre-commit hook exactly.
         run: uv sync --locked --only-group dev
@@ -194,4 +219,4 @@ jobs:
         # release asset `ec-*` -> `editorconfig-checker-*`, and the action
         # broke on every branch the same day with "The binary
         # 'ec-linux-amd64*' not found".
-        run: uv run --no-sync ec -config .editorconfig-checker.json
+        run: just check-editorconfig

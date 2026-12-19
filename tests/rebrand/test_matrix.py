@@ -150,37 +150,34 @@ def test_ci_provisions_bun_for_native_r3(workflow_name: str, job_name: str) -> N
     steps = workflow["jobs"][job_name]["steps"]
     no_cov = next(step for step in steps if step.get("name") == "Run tests")
     no_cov_cmd = shlex.split(no_cov["run"])
-    assert no_cov_cmd[:5] == [
-        "uv",
-        "run",
-        "--no-sync",
-        "python",
-        "scripts/ci_run_pytest.py",
-    ]
-    no_cov_args = no_cov_cmd[no_cov_cmd.index("--") + 1 :]
-    assert no_cov_args[no_cov_args.index("-m") + 1] == ""
-    assert no_cov_args[no_cov_args.index("-n") + 1] == "auto"
-    assert "--cov=template_press" not in no_cov_args
     if workflow_name == "ci.yml":
+        assert no_cov_cmd == ["just", "test-ci", "ci-results/full"]
         assert no_cov.get("if") == "${{ !matrix.upload-coverage }}"
         full = next(
             step for step in steps if step.get("name") == "Run tests with coverage"
         )
         assert full.get("if") == "matrix.upload-coverage"
-        command = shlex.split(full["run"])
-        assert command[:5] == [
+        assert shlex.split(full["run"]) == [
+            "just",
+            "test-ci",
+            "ci-results/full",
+            "--cov=template_press",
+            "--cov-report=xml",
+        ]
+        justfile_text = (REPO_ROOT / "Justfile").read_text(encoding="utf-8")
+        assert "uv run python scripts/ci_run_pytest.py" in justfile_text
+    else:
+        assert no_cov_cmd[:5] == [
             "uv",
             "run",
             "--no-sync",
             "python",
             "scripts/ci_run_pytest.py",
         ]
-        arguments = command[command.index("--") + 1 :]
-        assert arguments[arguments.index("-m") + 1] == ""
-        assert arguments[arguments.index("-n") + 1] == "auto"
-        assert "--cov=template_press" in arguments
-        assert "--cov-report=xml" in arguments
-    else:
+        no_cov_args = no_cov_cmd[no_cov_cmd.index("--") + 1 :]
+        assert no_cov_args[no_cov_args.index("-m") + 1] == ""
+        assert no_cov_args[no_cov_args.index("-n") + 1] == "auto"
+        assert "--cov=template_press" not in no_cov_args
         assert no_cov_args[no_cov_args.index("--dist") + 1] == "worksteal"
         sync = next(step for step in steps if step.get("name") == "Sync test env")
         assert shlex.split(sync["run"]) == [
