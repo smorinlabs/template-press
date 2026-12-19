@@ -207,18 +207,28 @@ alias ft := format-toml
 # Check TOML formatting without modifying files
 [group('dev')]
 @check-toml:
-    taplo check *.toml --config .taplo.toml
+    taplo check '**/*.toml' --config .taplo.toml
 
 alias ct := check-toml
+
+# Check Python formatting without modifying files
+[group('dev')]
+@format-check:
+    uv run ruff format --check .
 
 # Run linter (code style and quality checks)
 [group('dev')]
 @lint:
     echo "Running linter..."
     echo "  ruff"
-    uv run ruff check {{py_package_path}}/
+    uv run ruff check .
 
 alias l := lint
+
+# Run Bandit static security scan
+[group('dev')]
+@bandit *args:
+    uv run bandit -r {{py_package_path}}/ -c pyproject.toml {{args}}
 
 # Run type checker
 [group('dev')]
@@ -235,6 +245,54 @@ alias tc := typecheck
     uv run pytest {{options}}
 
 alias t := test
+
+# Run edit-visibility preflight regressions via ci_run_pytest.py
+[group('test'), group('dev')]
+test-preflight results_dir="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp=""
+    if [ -n "{{results_dir}}" ]; then
+        dir="{{results_dir}}"
+        junit="${dir}.xml"
+    else
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        dir="$tmp/preflight"
+        junit="$tmp/preflight.xml"
+    fi
+    uv run python scripts/ci_run_pytest.py "$dir" -- \
+        -q tests/rebrand/test_edit_execute.py \
+        -k "configured_ignore_edit or external_ignore_input or zero_inodes" \
+        --durations=25 --durations-min=1 -o faulthandler_timeout=120 \
+        --junitxml="$junit"
+
+# Run full pytest suite via ci_run_pytest.py (used by CI)
+[group('test'), group('dev')]
+[positional-arguments]
+test-ci results_dir="ci-results/full" *extra_args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir="$1"
+    shift || true
+    uv run python scripts/ci_run_pytest.py "$dir" -- \
+        -m "" -n auto "$@" \
+        --durations=25 --durations-min=1 -o faulthandler_timeout=120 \
+        --junitxml="${dir}.xml"
+
+# Build wheel + sdist, verify metadata with twine, and smoke-test installs
+[group('build'), group('test')]
+build-smoke:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    uv build --out-dir "$tmp/dist"
+    uv run twine check "$tmp"/dist/*
+    whl="$(ls "$tmp"/dist/*.whl)"
+    sdist="$(ls "$tmp"/dist/*.tar.gz)"
+    uvx --from "$whl" {{app_name}} --version
+    uvx --from "$sdist" {{app_name}} --version
 
 # R1/R2/R3 rebrand acceptance matrix (live: clones py-launch-blueprint)
 [group('test'), group('dev')]
@@ -384,6 +442,15 @@ debug-info:
 @docs target="html":
     uv run --group docs sphinx-build -M {{target}} docs/source docs/build
 
+# Build Sphinx documentation into a temporary directory with warnings as errors
+[group('docs'), group('dev')]
+docs-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out="$(mktemp -d)"
+    trap 'rm -rf "$out"' EXIT
+    uv run --group docs sphinx-build -W -b html docs/source "$out"
+
 # Run documentation server with hot reloading
 [group('docs'), group('run'), group('dev')]
 @docs-dev:
@@ -405,7 +472,7 @@ update-contributors:
 [group('hooks')]
 verify-commits start="HEAD~10" end="HEAD":
     echo "Verifying commit messages with commitlint..."
-    bunx --bun commitlint --from={{start}} --to={{end}}
+    bun ./node_modules/@commitlint/cli/cli.js --from={{start}} --to={{end}}
 
 # Version-bump and create-commit recipes (cog) retired in ITM-044:
 # - release-please opens version-bump PRs automatically (ADR-05).
@@ -462,8 +529,19 @@ install-gitleaks:
 
 # Run gitleaks. Use `just check-gitleaks staged` for pre-commit-style checks.
 [group('dev'), group('pre-commit')]
-check-gitleaks mode="full":
-    bash scripts/check-gitleaks.sh --{{mode}}
+check-gitleaks mode="range":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v gitleaks >/dev/null 2>&1; then
+        echo "FAIL: gitleaks is not installed — run: bash scripts/install-gitleaks.sh" >&2
+        exit 1
+    fi
+    case "{{mode}}" in
+        --staged|staged) bash scripts/check-gitleaks.sh --staged ;;
+        --range|range)   bash scripts/check-gitleaks.sh --range ;;
+        --full|full)     bash scripts/check-gitleaks.sh --full ;;
+        *) echo "Unsupported check-gitleaks mode: {{mode}} (use range, staged, or full)" >&2; exit 2 ;;
+    esac
 
 # Create a test repository from a PR
 [group('workflow')]
@@ -737,17 +815,189 @@ install-yamlfmt:
     uv run yamllint -c .yamllint .
 
 [group('dev')]
-@check-yaml:
+@check-yaml *args:
     echo "✅ Checking YAML formatting..."
-    uv run yamllint -c .yamllint .
+    uv run yamllint -c .yamllint {{args}} .
     echo "YAML files are properly linted!"
 
 [group('dev')]
 @check-spelling:
     echo "🔍 Checking spelling..."
-    uv run codespell .
+    uv run codespell --toml pyproject.toml
 
 [group('dev')]
 @check-editorconfig:
     echo "🔍 Checking EditorConfig rules..."
     uv run ec -config .editorconfig-checker.json
+
+# Lint GitHub Actions workflows with actionlint and embedded ShellCheck.
+[group('dev'), group('pre-commit')]
+check-workflows:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v actionlint >/dev/null 2>&1; then
+        echo "FAIL: actionlint is not installed — install via: brew install actionlint" >&2
+        exit 1
+    fi
+    if ! command -v shellcheck >/dev/null 2>&1; then
+        echo "FAIL: shellcheck is not installed — install via: brew install shellcheck" >&2
+        exit 1
+    fi
+    actionlint
+
+# Reject newly added files over 1 MB outside docs/assets/.
+[group('dev'), group('pre-commit')]
+check-large-files:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    threshold=1048576
+    allow="docs/assets/"
+    failed=0
+    base_sha="$(git merge-base origin/main HEAD 2>/dev/null || true)"
+    check_file() {
+        local file="$1"
+        [ ! -L "$file" ] && [ -f "$file" ] || return 0
+        case "$file" in "${allow}"*) return 0 ;; esac
+        local size
+        size="$(wc -c < "$file" | tr -d ' ')"
+        if [ "$size" -gt "$threshold" ]; then
+            echo "FAIL: $file is $size bytes (>${threshold}); not under ${allow}" >&2
+            failed=1
+        fi
+    }
+    check_blob_size() {
+        local label="$1"
+        local spec="$2"
+        case "$label" in "${allow}"*) return 0 ;; esac
+        local obj_type size
+        obj_type="$(git cat-file -t "$spec")" || { echo "FAIL: git cat-file failed for $spec" >&2; exit 1; }
+        [ "$obj_type" = "blob" ] || return 0
+        size="$(git cat-file -s "$spec")" || { echo "FAIL: git cat-file -s failed for $spec" >&2; exit 1; }
+        if [ "$size" -gt "$threshold" ]; then
+            echo "FAIL: $label is $size bytes (>${threshold}); not under ${allow}" >&2
+            failed=1
+        fi
+    }
+    list_tmp="$(mktemp)"
+    trap 'rm -f "$list_tmp"' EXIT
+    if [ -n "$base_sha" ]; then
+        git diff -z --name-only --diff-filter=A "${base_sha}...HEAD" > "$list_tmp" \
+            || { echo "FAIL: git diff committed range failed" >&2; exit 1; }
+        while IFS= read -r -d '' file; do
+            check_blob_size "$file" "HEAD:${file}"
+        done < "$list_tmp"
+    else
+        echo "INFO: no origin/main base ref; skipping committed-range large-file check"
+    fi
+    git diff -z --cached --name-only --diff-filter=ACMR > "$list_tmp" \
+        || { echo "FAIL: git diff --cached failed" >&2; exit 1; }
+    while IFS= read -r -d '' file; do
+        check_blob_size "$file" ":${file}"
+    done < "$list_tmp"
+    git ls-files -z --modified --others --exclude-standard > "$list_tmp" \
+        || { echo "FAIL: git ls-files failed" >&2; exit 1; }
+    while IFS= read -r -d '' file; do
+        check_file "$file"
+    done < "$list_tmp"
+    [ "$failed" -eq 0 ]
+    echo "PASS: no new files over 1 MB outside ${allow}"
+
+# Run local CI parity checks for the current OS (override via LOCAL_CI_OS_OVERRIDE=Linux|Darwin; pass --dry-run to preview)
+[group('workflow')]
+[positional-arguments]
+ci-local *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dry_run=0
+    for arg in "$@"; do
+        case "$arg" in
+            --dry-run) dry_run=1 ;;
+            *) echo "Unknown option for ci-local: $arg (supported: --dry-run)" >&2; exit 2 ;;
+        esac
+    done
+    raw_os="${LOCAL_CI_OS_OVERRIDE:-$(uname -s)}"
+    case "$raw_os" in
+        Darwin|darwin|macOS|macos) target_os="macos" ;;
+        Linux|linux)               target_os="linux" ;;
+        *) echo "Unsupported OS for ci-local: ${raw_os}" >&2; exit 1 ;;
+    esac
+
+    echo "[ci-local] target_os=${target_os} dry_run=${dry_run}"
+
+    run_step() {
+        local label="$1"
+        shift
+        if [ "$dry_run" -eq 1 ]; then
+            printf '[ci-local][dry-run] %s:' "$label"
+            printf ' %q' "$@"
+            printf '\n'
+            return 0
+        fi
+        echo "[ci-local] $label"
+        "$@"
+    }
+
+    require_cmd() {
+        local tool="$1"
+        local hint="$2"
+        if [ "$dry_run" -eq 1 ]; then
+            return 0
+        fi
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            echo "FAIL: missing prerequisite '$tool' — $hint" >&2
+            exit 1
+        fi
+    }
+
+    if [ "$dry_run" -eq 0 ]; then
+        export PATH="$HOME/.local/bin:$HOME/.bun/bin:${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+        require_cmd uv "install uv: https://docs.astral.sh/uv/"
+        require_cmd just "install just: https://just.systems/"
+        require_cmd taplo "run: just install-taplo"
+        require_cmd actionlint "install actionlint: brew install actionlint"
+        require_cmd shellcheck "install shellcheck: brew install shellcheck"
+        require_cmd gitleaks "run: just install-gitleaks"
+        require_cmd bun "run: bash scripts/install-bun.sh"
+        require_cmd npm "install Node.js/npm (required by tests/rebrand/test_node_targets.py)"
+        uv sync --locked --all-extras --all-groups --quiet
+        export UV_NO_SYNC=1
+    fi
+
+    run_step "lint" just lint
+    run_step "format-check" just format-check
+    run_step "check-toml" just check-toml
+    run_step "bandit" just bandit
+    run_step "check-yaml" just check-yaml
+    run_step "check-spelling" just check-spelling
+    run_step "check-editorconfig" just check-editorconfig
+    run_step "check-workflows" just check-workflows
+    run_step "docs-check" just docs-check
+    run_step "typecheck" just typecheck
+    run_step "test-preflight" just test-preflight
+    run_step "test" just test -m="" -n auto
+    run_step "build-smoke" just build-smoke
+
+    # PR-gating guards (R4)
+    run_step "check-large-files" just check-large-files
+    run_step "check-gitleaks" just check-gitleaks range
+
+    if [ "$dry_run" -eq 1 ]; then
+        echo "[ci-local][dry-run] verify-commits (if commits exist ahead of origin/main): just verify-commits origin/main HEAD"
+    else
+        if ! git rev-parse --verify origin/main >/dev/null 2>&1; then
+            echo "[ci-local] SKIP (origin/main ref missing — fetch origin main to enable): verify-commits"
+        else
+            ahead="$(git rev-list --count origin/main..HEAD)"
+            if [ "$ahead" -gt 0 ]; then
+                if [ ! -f node_modules/@commitlint/cli/cli.js ]; then
+                    echo "FAIL: commitlint missing — run: bun install --frozen-lockfile" >&2
+                    exit 1
+                fi
+                run_step "verify-commits ($ahead ahead)" just verify-commits origin/main HEAD
+            else
+                echo "[ci-local] SKIP (0 commits ahead of origin/main): verify-commits"
+            fi
+        fi
+    fi
+
+    echo "[ci-local] PASS ($target_os)"
