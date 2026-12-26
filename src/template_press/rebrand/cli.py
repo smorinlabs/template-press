@@ -20,6 +20,7 @@ import tomllib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TextIO
 
 from template_press.rebrand.config import (
     SOURCE_CONFIG_REL,
@@ -42,6 +43,7 @@ from template_press.rebrand.discovery import (
 from template_press.rebrand.doctor import find_leaks, render_leak_report
 from template_press.rebrand.engine import (
     RenamePreflight,
+    _printable_or_repr,
     apply,
     build_plan,
     preflight_rename_noreplace,
@@ -1227,6 +1229,16 @@ class PressOutcome:
     env_error: str | None
 
 
+def _print_skipped_review(
+    skipped: Sequence[str], *, file: TextIO | None = None
+) -> None:
+    if not skipped:
+        return
+    print("skipped (review):", file=file)
+    for entry in skipped:
+        print(f"  {_printable_or_repr(entry)}", file=file)
+
+
 def _pressed_tree_fails_verify(
     target: Path,
     dest: Identity,
@@ -1665,6 +1677,7 @@ def _press(
             target, dest, write_press_receipt, snapshot=post_snapshot
         ):
             print(report.render(), file=sys.stderr)
+            _print_skipped_review(report.skipped, file=sys.stderr)
             return PressOutcome(
                 True, report.renamed, report.regenerated, env_error=None
             )
@@ -1681,10 +1694,7 @@ def _press(
         # completed, verified press.
         mutation_incomplete = False
         print(report.render())
-        if report.skipped:
-            print("skipped (review):")
-            for entry in report.skipped:
-                print(f"  {entry}")
+        _print_skipped_review(report.skipped)
         print(f"verified: no identity leftovers. receipt: {receipt_path}")
         print(f"updated {SOURCE_CONFIG_REL} to the new identity")
         return PressOutcome(False, report.renamed, report.regenerated, env_error=None)
