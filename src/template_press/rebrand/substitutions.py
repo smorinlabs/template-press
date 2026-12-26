@@ -1654,16 +1654,28 @@ def _normalize_rows(
             (
                 index
                 for index, prior in enumerate(identity_owners)
-                if (prior.from_value, prior.to_value) == (row.from_value, row.to_value)
+                if (prior.from_value, prior.to_value, prior.matcher.substring)
+                == (row.from_value, row.to_value, row.matcher.substring)
             ),
             None,
         )
+        if duplicate_index is None:
+            duplicate_index = next(
+                (
+                    index
+                    for index, prior in enumerate(identity_owners)
+                    if (prior.from_value, prior.to_value)
+                    == (row.from_value, row.to_value)
+                ),
+                None,
+            )
         # A cli_name or npm_name equal to a content-only field (owner, author)
         # keeps its own row, or merging would drop its path rename. A substring
-        # field keeps its own row beside a stricter Cargo owner, or merging
-        # would drop its glued matches at table level. A real press rewrites
-        # such a match only for a single-part value; the keep-names preflight
-        # refuses a glued token around a multi-part value.
+        # field keeps its own row beside a non-substring owner (Cargo or plain
+        # identity field), or merging would drop its glued matches at table
+        # level. A real press rewrites such a match only for a single-part
+        # value; the keep-names preflight refuses a glued token around a
+        # multi-part value.
         if (
             duplicate_index is None
             or (
@@ -1673,7 +1685,7 @@ def _normalize_rows(
             )
             or (
                 row.matcher.substring
-                and is_cargo_field(identity_owners[duplicate_index].provenance[0].name)
+                and not identity_owners[duplicate_index].matcher.substring
             )
             # A [[cargo_split]] path row keeps the path surface its scoped
             # content row lacks, and each scoped split row keeps its own files.

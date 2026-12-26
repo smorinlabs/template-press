@@ -652,6 +652,21 @@ class TestRemovalCoverageWarning:
             "  assets/z.md",
         ]
 
+    def test_standard_project_dirs_are_exempt_while_archive_warns(self):
+        tracked = [
+            "crates/core/lib.rs",
+            "examples/demo.rs",
+            "benches/perf.rs",
+            ".config/nextest.toml",
+            "ci/expected.txt",
+            "archive/old.txt",
+        ]
+        (warning,) = removal_coverage_warnings(DEFAULT_RULES, SOURCE, tracked, tracked)
+        assert warning.splitlines()[0].startswith(
+            "warning: 1 tracked files under archive/"
+        )
+        assert warning.splitlines()[1:] == ["  archive/old.txt"]
+
     def test_warning_path_list_at_the_cap_is_not_truncated(self):
         tracked = [f"assets/f{i:02d}.md" for i in range(20)]
         (warning,) = removal_coverage_warnings(DEFAULT_RULES, SOURCE, tracked, tracked)

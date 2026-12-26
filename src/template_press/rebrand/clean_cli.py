@@ -608,10 +608,25 @@ def clean_command(argv: list[str] | None = None) -> int:
             print(f"{'preview' if args.show else 'run'}: {shell_join(command)}")
             result = execute_clean(command, target)
             started = True
-            sys.stdout.write(result.stdout.decode("utf-8", "replace"))
-            sys.stderr.write(result.stderr.decode("utf-8", "replace"))
+            stdout_error: OSError | None = None
+            stdout_text = result.stdout.decode("utf-8", "replace")
+            if stdout_text:
+                if not stdout_text.endswith("\n"):
+                    stdout_text += "\n"
+                try:
+                    sys.stdout.write(stdout_text)
+                    sys.stdout.flush()
+                except OSError as exc:
+                    stdout_error = exc
+            stderr_text = result.stderr.decode("utf-8", "replace")
+            if stderr_text:
+                if not stderr_text.endswith("\n"):
+                    stderr_text += "\n"
+                sys.stderr.write(stderr_text)
             if result.returncode != 0:
                 raise ValidationError(f"git clean exited {result.returncode}")
+            if stdout_error is not None:
+                raise stdout_error
     except _CONFIG_ERRORS as exc:
         suffix = "; earlier cleanup may have completed" if started else ""
         print(f"error: {exc}{suffix}", file=sys.stderr)

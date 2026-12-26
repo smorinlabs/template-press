@@ -114,3 +114,93 @@ def test_cleanup_error_keeps_a_failing_verify_result(
     assert _press(tmp_path, target, _with(DEST, app_name="zapp")) == 1
 
     assert not (target / RECEIPT_REL).exists()
+
+
+def test_equal_single_word_identity_rewrites_after_escaped_newline(
+    tmp_path: Path,
+) -> None:
+    """TP-01: substring_rewrite_fields must not lose substring matching when
+    package_name == repo_name == app_name shares (from_value, to_value) with
+    a non-substring owner."""
+    from template_press.rebrand.identity import Identity
+
+    source = Identity(
+        package_name="rs_launch_blueprint",
+        repo_name="rs-launch-blueprint",
+        app_name="rslbp",
+        author="Ann Example",
+        email="ann@example.test",
+        owner="acme-org",
+        display_name="RS Launch Blueprint",
+    )
+    dest = Identity(
+        package_name="coldwire",
+        repo_name="coldwire",
+        app_name="coldwire",
+        author="Zed Example",
+        email="zed@example.test",
+        owner="zeta-org",
+        display_name="Coldwire",
+    )
+    target = _target(
+        tmp_path,
+        manifest="rs-launch-blueprint",
+        source=source,
+        files={
+            "tests/fixture.rs": (
+                'const S: &str = "[dependencies]\\nrs-launch-blueprint-core = '
+                '\\"0.1.0\\"\\n";\n'
+            ),
+        },
+        rules=(
+            "[rules]\n"
+            'substring_rewrite_fields = ["app_name", "app_name_upper", "repo_name"]\n'
+        ),
+    )
+
+    assert _press(tmp_path, target, dest) == 0
+
+    rewritten = (target / "tests/fixture.rs").read_text(encoding="utf-8")
+    assert "\\ncoldwire-core" in rewritten
+    assert "rs-launch-blueprint" not in rewritten
+    assert (target / RECEIPT_REL).is_file()
+    _settle(target, dest)
+    assert _verify(target) == 0
+
+
+def test_verify_failure_prints_skipped_entries_on_stderr(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """TP-08: post-apply verify failure still lists skipped items on stderr."""
+    import template_press.rebrand.cli as cli_module
+    from template_press.rebrand.engine import ApplyReport
+
+    original_apply = cli_module.apply
+
+    def apply_with_skipped(*args: object, **kwargs: object) -> ApplyReport:
+        report = original_apply(*args, **kwargs)  # type: ignore[arg-type]
+        return ApplyReport(
+            replaced=report.replaced,
+            renamed=report.renamed,
+            reset=report.reset,
+            removed=report.removed,
+            edited=report.edited,
+            regenerated=report.regenerated,
+            skipped=(
+                *report.skipped,
+                "notes/skipped.bin: binary content",
+                "notes/\x1b[31mforge.bin: binary content",
+            ),
+        )
+
+    monkeypatch.setattr(cli_module, "apply", apply_with_skipped)
+    target = _target(tmp_path, files={"NOTES.md": "_zapp_\n"})
+
+    assert _press(tmp_path, target, _with(DEST, app_name="zapp")) == 1
+
+    err = capsys.readouterr().err
+    assert "skipped (review):" in err
+    assert "  notes/skipped.bin: binary content" in err
+    assert "\x1b[31m" not in err
+    assert f"  {'notes/' + chr(0x1B) + '[31mforge.bin: binary content'!r}" in err
+    assert not (target / RECEIPT_REL).exists()

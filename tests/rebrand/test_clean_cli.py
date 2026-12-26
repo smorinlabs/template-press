@@ -1331,6 +1331,107 @@ def test_clean_launch_oserror_is_precondition_refusal(
     assert capture_surface_snapshot(src_target) == before
 
 
+def test_clean_appends_missing_trailing_newline(
+    src_target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """TP-04: git clean output lacking a trailing newline must not run into the next line."""
+    write_source_config(src_target)
+    _declare(src_target, CLEAN_SRC_TESTS)
+    (src_target / "tests").mkdir(exist_ok=True)
+    ignored = src_target / "tests" / "ignored.tmp"
+    ignored.write_text("temp\n", encoding="utf-8")
+    (src_target / ".gitignore").write_text("tests/ignored.tmp\n", encoding="utf-8")
+    _git(src_target, "add", ".gitignore")
+    _git(src_target, "commit", "-q", "-m", "ignore temp")
+    real_execute = clean_cli.execute_clean
+
+    def fake_execute(argv: list[str], target: Path, *, stdin: bytes | None = None):
+        result = real_execute(argv, target, stdin=stdin)
+        if "clean" in argv:
+            return subprocess.CompletedProcess(
+                argv, 0, stdout=b"removing 1 file under tests/", stderr=b"note"
+            )
+        return result
+
+    monkeypatch.setattr(clean_cli, "execute_clean", fake_execute)
+    assert press_cli.main(["clean", "--target", str(src_target), "--show"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out.endswith("removing 1 file under tests/\n")
+    assert captured.err == "note\n"
+
+
+def test_clean_forwards_stderr_and_exit_code_when_stdout_flush_fails(
+    src_target: Path, monkeypatch, capsys
+):
+    write_source_config(src_target)
+    _declare(src_target, CLEAN_SRC_TESTS)
+    real_execute = clean_cli.execute_clean
+
+    def fake_execute(argv: list[str], target: Path, *, stdin: bytes | None = None):
+        if "clean" in argv:
+            return subprocess.CompletedProcess(
+                argv, 1, stdout=b"removing 1 file", stderr=b"permission denied"
+            )
+        return real_execute(argv, target, stdin=stdin)
+
+    real_stdout = sys.stdout
+
+    class _FailingFlushStdout:
+        def write(self, data: str) -> int:
+            return real_stdout.write(data)
+
+        def flush(self) -> None:
+            raise BrokenPipeError("broken pipe")
+
+        def __getattr__(self, name: str):
+            return getattr(real_stdout, name)
+
+    monkeypatch.setattr(clean_cli, "execute_clean", fake_execute)
+    with monkeypatch.context() as mp:
+        mp.setattr(sys, "stdout", _FailingFlushStdout())
+        assert press_cli.main(["clean", "--target", str(src_target), "--show"]) == 1
+    captured = capsys.readouterr()
+    assert "permission denied\n" in captured.err
+    assert "git clean exited 1" in captured.err
+
+
+def test_clean_surfaces_stdout_flush_oserror_when_exit_zero(
+    src_target: Path, monkeypatch, capsys
+):
+    write_source_config(src_target)
+    _declare(src_target, CLEAN_SRC_TESTS)
+    real_execute = clean_cli.execute_clean
+
+    def fake_execute(argv: list[str], target: Path, *, stdin: bytes | None = None):
+        if "clean" in argv:
+            return subprocess.CompletedProcess(
+                argv, 0, stdout=b"removing 1 file", stderr=b"note"
+            )
+        return real_execute(argv, target, stdin=stdin)
+
+    real_stdout = sys.stdout
+
+    class _FailingFlushStdout:
+        def write(self, data: str) -> int:
+            return real_stdout.write(data)
+
+        def flush(self) -> None:
+            raise BrokenPipeError("broken pipe")
+
+        def __getattr__(self, name: str):
+            return getattr(real_stdout, name)
+
+    monkeypatch.setattr(clean_cli, "execute_clean", fake_execute)
+    with monkeypatch.context() as mp:
+        mp.setattr(sys, "stdout", _FailingFlushStdout())
+        assert press_cli.main(["clean", "--target", str(src_target), "--show"]) == 1
+    captured = capsys.readouterr()
+    assert "note\n" in captured.err
+    assert "broken pipe" in captured.err
+
+
 class TestIntegrations:
     def test_check_tools_reports_one_row_per_clean_rule(self, src_target: Path, capsys):
         write_source_config(src_target)
