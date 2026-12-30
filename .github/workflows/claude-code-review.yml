@@ -21,6 +21,8 @@ jobs:
     # Skip fork PRs: secrets (CLAUDE_CODE_OAUTH_TOKEN) are unavailable there.
     if: github.event.pull_request.head.repo.full_name == github.repository
 
+    # Keep on a GitHub-hosted runner: this workflow can receive release or AI keys.
+    # Do not move it to Luxor, Blacksmith, or another third-party runner.
     runs-on: ubuntu-24.04
     permissions:
       contents: read

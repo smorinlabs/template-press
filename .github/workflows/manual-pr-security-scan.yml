@@ -33,6 +33,8 @@ on:
 
 jobs:
   security-review:
+    # Keep on a GitHub-hosted runner: this workflow can receive the Safety API key.
+    # Do not move it to Luxor, Blacksmith, or another third-party runner.
     runs-on: ubuntu-24.04
     environment: security-review
     steps:
