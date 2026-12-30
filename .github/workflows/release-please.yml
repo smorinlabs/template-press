@@ -26,6 +26,8 @@ concurrency:
 jobs:
   release-please:
     name: release-please
+    # Keep on a GitHub-hosted runner: this workflow can receive release or AI keys.
+    # Do not move it to Luxor, Blacksmith, or another third-party runner.
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -64,6 +66,8 @@ jobs:
     name: sync-uv-lock
     needs: release-please
     if: ${{ needs.release-please.outputs.pr != '' }}
+    # Keep on a GitHub-hosted runner: this workflow can receive release or AI keys.
+    # Do not move it to Luxor, Blacksmith, or another third-party runner.
     runs-on: ubuntu-24.04
     permissions:
       contents: write
