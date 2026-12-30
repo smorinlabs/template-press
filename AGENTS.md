@@ -73,6 +73,24 @@ runtime dependencies. The design contract is
 4. After ANY change to `src/template_press/rebrand/`, run `just matrix`
    (the R1/R2/R3 acceptance matrix; see `.claude/skills/rebrand-matrix/`).
 
+## CI runners: change variables, not workflows
+
+Every job picks its runner through a repository variable with a GitHub-hosted
+default. To run a private repository's CI on Luxor, Blacksmith, or another
+provider, set `RUNNER_UBUNTU`, `RUNNER_MACOS`, or `RUNNER_WINDOWS`:
+`gh variable set NAME --repo OWNER/REPO --body LABEL`. To return to GitHub,
+delete them.
+
+- Never edit `runs-on` to change provider, and never run
+  `luxor runners migrate`.
+- Set variables on one repository, never on the organization.
+- In a public repository, including this one, leave every runner variable unset.
+- Leave `RUNNER_PROTECTED_*` unset everywhere. Those jobs can receive release or
+  AI keys, or publish, and stay on GitHub.
+- A new job uses the same expressions as its neighbors;
+  `tests/test_workflow_runners.py` enforces them
+  ([ADR 0019](docs/adr/0019-runner-labels-from-repository-variables.md)).
+
 ## Commit message format
 
 Conventional Commits with lowercase subject (commitlint enforces):

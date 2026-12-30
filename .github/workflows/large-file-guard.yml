@@ -17,7 +17,7 @@ concurrency:
 jobs:
   guard:
     name: reject-files-over-1mb
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     steps:

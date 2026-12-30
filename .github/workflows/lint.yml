@@ -29,7 +29,7 @@ concurrency:
 jobs:
   lint-changes:
     name: lint-changes
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     outputs:
@@ -55,8 +55,8 @@ jobs:
           changed=$(git diff --name-only "${BASE_SHA}...HEAD")
           wf=false
           ym=false
-          # Mirrors the old actionlint.yml filter: .github/workflows/**
-          if grep -qE '^\.github/workflows/' <<<"$changed"; then wf=true; fi
+          # .github/workflows/**, plus the linter's own list of variable names
+          if grep -qE '^\.github/(workflows/|actionlint\.yaml$)' <<<"$changed"; then wf=true; fi
           # Mirrors the old yamllint.yml filter: **/*.yml, **/*.yaml, .yamllint
           if grep -qE '\.ya?ml$|^\.yamllint$' <<<"$changed"; then ym=true; fi
           echo "workflows=$wf" >> "$GITHUB_OUTPUT"
@@ -67,7 +67,7 @@ jobs:
     name: actionlint
     needs: lint-changes
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     steps:
@@ -104,7 +104,7 @@ jobs:
     name: yamllint
     needs: lint-changes
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     steps:
@@ -149,7 +149,7 @@ jobs:
 
   bandit:
     name: bandit
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     env:
@@ -172,7 +172,7 @@ jobs:
 
   codespell:
     name: codespell
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     env:
@@ -194,7 +194,7 @@ jobs:
 
   editorconfig-check:
     name: editorconfig-check
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     env:

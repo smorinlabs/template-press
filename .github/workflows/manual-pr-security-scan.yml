@@ -34,8 +34,9 @@ on:
 jobs:
   security-review:
     # Keep on a GitHub-hosted runner: this workflow can receive the Safety API key.
-    # Do not move it to Luxor, Blacksmith, or another third-party runner.
-    runs-on: ubuntu-24.04
+    # Leave `RUNNER_PROTECTED_*` unset; never point it at Luxor, Blacksmith,
+    # or similar (ADR 0019).
+    runs-on: ${{ vars.RUNNER_PROTECTED_UBUNTU || 'ubuntu-24.04' }}
     environment: security-review
     steps:
       - name: Checkout PR

@@ -1,0 +1,7 @@
+# Every `vars.*` name used by any workflow, so a misspelled name fails instead of
+# silently using the default (ADR 0019).
+config-variables:
+  - RUNNER_MACOS
+  - RUNNER_PROTECTED_UBUNTU
+  - RUNNER_UBUNTU
+  - RUNNER_WINDOWS

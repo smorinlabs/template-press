@@ -22,8 +22,9 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
 
     # Keep on a GitHub-hosted runner: this workflow can receive release or AI keys.
-    # Do not move it to Luxor, Blacksmith, or another third-party runner.
-    runs-on: ubuntu-24.04
+    # Leave `RUNNER_PROTECTED_*` unset; never point it at Luxor, Blacksmith,
+    # or similar (ADR 0019).
+    runs-on: ${{ vars.RUNNER_PROTECTED_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
       pull-requests: read
