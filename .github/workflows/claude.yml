@@ -18,8 +18,9 @@ jobs:
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
     # Keep on a GitHub-hosted runner: this workflow can receive release or AI keys.
-    # Do not move it to Luxor, Blacksmith, or another third-party runner.
-    runs-on: ubuntu-24.04
+    # Leave `RUNNER_PROTECTED_*` unset; never point it at Luxor, Blacksmith,
+    # or similar (ADR 0019).
+    runs-on: ${{ vars.RUNNER_PROTECTED_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: write
       pull-requests: write

@@ -34,18 +34,18 @@ jobs:
       matrix:
         include:
           - name: r1-r2-r3-posix
-            os: ubuntu-24.04
+            os: ubuntu
             command: scripts/rebrand_matrix.sh
     # Windows is manual-only via windows-ci.yml as of 2026-09-10.
     # To resume automatic runs, uncomment this entry and the
     # Windows runner in ci.yml.
     #       - name: r3-windows
-    #         os: windows-latest
+    #         os: windows
     #         command: >-
     #           uv run pytest
     #           tests/rebrand/test_matrix.py::test_r3_self_press_native
     #           -m live -q
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'macos' && (vars.RUNNER_MACOS || 'macos-latest') || matrix.os == 'windows' && (vars.RUNNER_WINDOWS || 'windows-latest') || vars.RUNNER_UBUNTU || 'ubuntu-24.04' }}
     permissions:
       contents: read
     steps:

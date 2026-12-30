@@ -15,7 +15,7 @@ concurrency:
 jobs:
   test-windows:
     name: Windows test suite (py3.13)
-    runs-on: windows-2025
+    runs-on: ${{ vars.RUNNER_WINDOWS || 'windows-2025' }}
     timeout-minutes: 35
     permissions:
       contents: read
