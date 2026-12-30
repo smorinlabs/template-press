@@ -55,8 +55,8 @@ jobs:
           changed=$(git diff --name-only "${BASE_SHA}...HEAD")
           wf=false
           ym=false
-          # Mirrors the old actionlint.yml filter: .github/workflows/**
-          if grep -qE '^\.github/workflows/' <<<"$changed"; then wf=true; fi
+          # .github/workflows/**, plus the linter's own list of variable names
+          if grep -qE '^\.github/(workflows/|actionlint\.yaml$)' <<<"$changed"; then wf=true; fi
           # Mirrors the old yamllint.yml filter: **/*.yml, **/*.yaml, .yamllint
           if grep -qE '\.ya?ml$|^\.yamllint$' <<<"$changed"; then ym=true; fi
           echo "workflows=$wf" >> "$GITHUB_OUTPUT"
