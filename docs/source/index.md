@@ -8,6 +8,13 @@
 
 # template-press
 
+```{warning}
+This Python version is deprecated and no longer maintained. Use the Rust
+version instead:
+[smorinlabs/template-press-rs](https://github.com/smorinlabs/template-press-rs).
+Version 5.0.0 is the last Python release.
+```
+
 **template-press** is a standalone command-line utility that presses a new
 identity onto an existing repository. You point it at a target repo, it
 discovers and validates that repo's current identity, rewrites every

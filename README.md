@@ -8,7 +8,38 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/)
 
-# template-press
+# template-press (Python, deprecated)
+
+> [!WARNING]
+> **This repository is deprecated and no longer maintained.**
+> Use the Rust version instead:
+> [`smorinlabs/template-press-rs`](https://github.com/smorinlabs/template-press-rs).
+> It replaces this project from version 6.0.1 onward, under the same
+> `template-press` package name.
+
+## Move to the Rust version
+
+Run it without installing:
+
+```bash
+uvx --from template-press press --help
+```
+
+For npm, Cargo, and other installation methods, see the
+[Rust README](https://github.com/smorinlabs/template-press-rs#readme).
+Report bugs in the
+[Rust repository](https://github.com/smorinlabs/template-press-rs/issues).
+
+Version 5.0.0 is the last release of this Python version. Changes made here
+after 5.0.0 were never published. If you still need it, pin it:
+
+```bash
+uvx --from "template-press==5.0.0" tpress --help
+```
+
+The rest of this page describes the Python version and is kept for reference.
+
+## About the Python version
 
 **Press a new identity onto an existing repository.** template-press is a
 standalone command-line utility: you point it at a target repo, it discovers
@@ -20,11 +51,6 @@ silently corrupting the target.
 It is **not** a project template you fork; it is a tool you run against other
 repos, one at a time. The rebrand engine is pure standard library, so the
 installed package has **zero runtime dependencies**.
-
-> **CLI command name (`tpress`):** This Python repository now exposes the `tpress`
-> executable so it can be installed alongside the native Rust `press` binary from
-> [`smorinlabs/template-press-rs`](https://github.com/smorinlabs/template-press-rs)
-> (which succeeds `template-press` starting at `v6.0.0` on PyPI, npm, and crates.io).
 
 ## Install
 
@@ -93,7 +119,7 @@ The exit code is the contract:
 
 ## Documentation
 
-- Full docs: <https://template-press.readthedocs.io/>
+- Full docs source: [`docs/source`](docs/source/index.md)
 - Design contract: [`docs/design/0006-external-target-model.md`](docs/design/0006-external-target-model.md)
 - Agent runbooks: [`press-target`](.claude/skills/press-target/SKILL.md) (drive a
   press) and [`rebrand-matrix`](.claude/skills/rebrand-matrix/SKILL.md) (the
@@ -101,9 +127,12 @@ The exit code is the contract:
 
 ## Contributing
 
-See [`AGENTS.md`](AGENTS.md) for the canonical toolchain and verification flow
-(`just setup` → `just check` → commit) and
-[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) for the human contributor
+This repository no longer accepts changes. Contribute to
+[`template-press-rs`](https://github.com/smorinlabs/template-press-rs) instead.
+
+For historical reference, [`AGENTS.md`](AGENTS.md) records the toolchain and
+verification flow (`just setup` → `just check` → commit), and
+[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) is the human contributor
 guide.
 
 ## License

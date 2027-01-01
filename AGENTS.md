@@ -1,5 +1,9 @@
 # AGENTS.md
 
+> **Deprecated repository.** Do not add features or fixes here. Work on
+> [`smorinlabs/template-press-rs`](https://github.com/smorinlabs/template-press-rs)
+> instead.
+
 Canonical guidance for ALL coding agents (Claude Code, Cursor, Codex,
 Windsurf, Aider, etc.) — this is the single file to edit.
 [`CLAUDE.md`](CLAUDE.md) imports it verbatim (`@AGENTS.md`); Cursor,
