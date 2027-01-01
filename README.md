@@ -22,7 +22,7 @@
 Run it without installing:
 
 ```bash
-uvx --from template-press press --help
+uvx --from "template-press>=6.0.1" press --help
 ```
 
 For npm, Cargo, and other installation methods, see the
@@ -119,7 +119,8 @@ The exit code is the contract:
 
 ## Documentation
 
-- Full docs source: [`docs/source`](docs/source/index.md)
+- Docs source for 5.0.0:
+  [`docs/source`](https://github.com/smorinlabs/template-press/tree/v5.0.0/docs/source)
 - Design contract: [`docs/design/0006-external-target-model.md`](docs/design/0006-external-target-model.md)
 - Agent runbooks: [`press-target`](.claude/skills/press-target/SKILL.md) (drive a
   press) and [`rebrand-matrix`](.claude/skills/rebrand-matrix/SKILL.md) (the
